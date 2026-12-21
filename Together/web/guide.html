@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can we watch? Guide to Together</title>
+<meta name="description" content="Every site that works with Together, with links and what to paste.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/guide.mjs"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="/">Together</a>
+  <nav><a class="btn small" href="/"><span class="keep">Start a room</span></a></nav>
+</header>
+<main class="guide">
+  <h1>What can we watch?</h1>
+  <p class="lead">Almost anything with a link. Find your site below, copy the video's address, and paste it into your room.</p>
+  <nav class="jump" aria-label="On this page"><a href="#quick-start">Quick start</a><a href="#sync">How sync works</a><a href="#sites">All sites</a><a href="#help">Fix a problem</a><a href="#privacy">Privacy</a><a href="#keys">Shortcuts</a></nav>
+
+  <section id="quick-start">
+    <h2>Quick start</h2>
+    <ol class="steps">
+      <li><span><b>Start a room.</b> Type your name and press the button.</span></li>
+      <li><span><b>Send the invite.</b> Press the room code at the top to copy a link. Friends can also type the code.</span></li>
+      <li><span><b>Paste a video link.</b> It opens for everyone.</span></li>
+      <li><span><b>Press play.</b> Once is enough for the whole room.</span></li>
+    </ol>
+  </section>
+
+  <section id="sync">
+    <h2>How sync works</h2>
+    <p>Sites allow different things, so there are three ways to watch.</p>
+    <div class="kinds">
+      <div><h3>Fully synced</h3><p>Play, pause and skipping happen for everyone. Nothing else to do.</p></div>
+      <div><h3>Countdown</h3><p>The video shows in the room. On 3, 2, 1 everyone presses play themselves.</p></div>
+      <div><h3>Own tab</h3><p>The video opens in a separate tab, with your own account. The room gives you the countdown, a shared clock and chat.</p></div>
+    </div>
+  </section>
+
+  <section id="sites" class="sites">
+    <h2>All sites</h2>
+    <div class="find"><label class="field"><span>Find a site</span><input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="youtube, anime, free films"></label></div>
+    <div id="list"></div>
+    <p id="none" hidden>Not on the list, but it can still work. Paste the link anyway: it opens in everyone's own tab with a shared countdown. You can also share the tab.</p>
+  </section>
+
+  <section id="help">
+    <h2>Fix a problem</h2>
+    <div class="qa">
+      <details><summary>Why does Netflix open in another tab?</summary><p>Netflix, Disney+ and other paid services block their player on every other website, and show a black picture when a tab is shared. Everyone needs their own account. The room keeps you together with a countdown and a clock.</p></details>
+      <details><summary>The video says it cannot be played here</summary><p>Some owners turn off playback on other sites, often for music videos and full films. Press "Use the countdown instead", or look for another upload.</p></details>
+      <details><summary>Someone is behind or keeps loading</summary><ul><li>Their seat blinks at the top while they load. Pause for a moment and let them catch up.</li><li>Lowering the quality inside the player helps on slow internet.</li><li>An advert can hold one person back. Their player jumps forward when it ends.</li></ul></details>
+      <details><summary>How do I go full screen?</summary><p>Use the button under the video, or press <kbd>F</kbd>. Chat and emoji come with you. YouTube's own full screen button is turned off, because it would hide them.</p></details>
+      <details><summary>There is no sound</summary><ul><li>Check the volume under the video. It only changes yours.</li><li>Check the video's own mute button too.</li><li>When sharing a tab, tick "Also share tab audio" in the picker.</li></ul></details>
+      <details><summary>What works for a movie file?</summary><p>MP4 (H.264) and WebM play in every browser. Everyone opens their own copy of the same file, so send it round first. MKV and AVI usually need converting to MP4.</p></details>
+      <details><summary>Can I share a tab from my phone?</summary><p>No, phone browsers do not allow it. Phones can watch a tab that someone shares from a computer.</p></details>
+      <details><summary>We want to skip in a countdown video</summary><p>Press the time under the video and type where to go. The room pauses there, everyone finds the spot, then press play for a new countdown.</p></details>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p>What this site keeps, and what it cannot see.</p>
+    <div class="qa">
+      <details open><summary>What stays between you</summary><p>Names, chat, reactions and video links are encrypted in your browser, using the room code as the key. The server passes them on without being able to read them.</p></details>
+      <details><summary>What the server does know</summary><p>Your IP address while you are connected, how many people are in a room, whether the video is playing, and at what time. This lives in memory and is gone a few minutes after everyone leaves. There are no accounts, cookies, trackers or logs of what you watch.</p></details>
+      <details><summary>What video sites know</summary><p>YouTube, Vimeo and the rest see that you are watching, just as they do on their own site. They can see this site's address but never your room code.</p></details>
+      <details><summary>Sharing a tab</summary><p>The picture goes straight from your computer to your friends, encrypted. A direct connection means people in the room could find out each other's IP address, so share with people you trust.</p></details>
+      <details><summary>Keeping strangers out</summary><ul><li>Treat the code like a key. Anyone who has it can come in.</li><li>Add a password when you start the room, and send it separately.</li><li>As host, press the seats at the top to lock the room or remove someone.</li></ul></details>
+    </div>
+  </section>
+
+  <section id="keys">
+    <h2>Shortcuts</h2>
+    <ul class="keys">
+      <li><kbd>Space</kbd> Play or pause</li><li><kbd>←</kbd> Back 10 seconds</li><li><kbd>→</kbd> Forward 10 seconds</li>
+      <li><kbd>F</kbd> Full screen</li><li><kbd>M</kbd> Mute, only you</li><li><kbd>C</kbd> Show or hide chat</li><li><kbd>1</kbd> to <kbd>9</kbd> Send your emoji</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

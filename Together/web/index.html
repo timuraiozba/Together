@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Together: watch videos and movies in sync</title>
+<meta name="description" content="Open a room, share the code, and watch the same thing at the same second.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/main.mjs"></script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.800v14.400a1 1 0 0 0 1.520.850l11.700-7.200a1 1 0 0 0 0-1.700L8.520 3.950A1 1 0 0 0 7 4.800z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5.500" y="4" width="4.500" height="16" rx="1.200"/><rect x="14" y="4" width="4.500" height="16" rx="1.200"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.500 9a8.500 8.500 0 1 1-.9 5"/><text x="12.300" y="15.700">10</text></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.500 9a8.500 8.500 0 1 0 .9 5"/><text x="11.700" y="15.700">10</text></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m16 9.500 5 5m0-5-5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-small" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V7A2.500 2.500 0 0 0 13 4.500H7A2.500 2.500 0 0 0 4.500 7v6A2.500 2.500 0 0 0 7 15.500h1.500"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M12 9v6M9 12h6"/></symbol>
+</svg>
+
+<!-- ===== Home ===== -->
+<div id="home" class="home">
+  <header class="bar">
+    <a class="mark" href="/">Together</a>
+    <nav>
+      <a class="quiet" href="/guide">What can we watch?</a>
+      <button class="icon" type="button" data-open="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+    </nav>
+  </header>
+
+  <main class="hall">
+    <section class="screen" aria-labelledby="h1">
+      <h1 id="h1">Same movie, same second.</h1>
+      <p id="pitch">Open a room, send the code to your friends, and press play once for everybody.</p>
+      <form id="start" autocomplete="off">
+        <label class="field"><span>Your name</span><input id="name" name="nickname" maxlength="24" required spellcheck="false" autocomplete="nickname"></label>
+        <button class="btn main" id="create" type="submit">Start a room</button>
+      </form>
+      <details id="pw-wrap">
+        <summary>Add a password</summary>
+        <label class="field"><span>Room password</span><input id="pw" type="password" maxlength="100" autocomplete="new-password"></label>
+        <p class="hint">Friends will need the code and this password. It cannot be recovered or changed later.</p>
+      </details>
+      <p id="home-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="seats" aria-labelledby="have">
+      <h2 id="have">Got a code? Take a seat.</h2>
+      <form id="join" autocomplete="off">
+        <div class="row" id="row">
+          <input id="code" aria-label="Room code, 10 characters" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="24">
+          <div class="row-seats" id="row-seats" aria-hidden="true"></div>
+        </div>
+        <button class="btn" id="join-btn" type="submit" disabled>Join the room</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Room ===== -->
+<div id="room" class="room" hidden>
+  <header class="bar room-bar">
+    <a class="mark" href="/" id="leave" title="Leave the room">Together</a>
+    <button class="code" id="copy" type="button" title="Copy the invite link"><span id="room-code"></span><svg><use href="#i-link"/></svg><span class="vh">Copy invite link</span></button>
+    <button class="people" id="people" type="button" data-open="crowd" aria-label="People in this room"></button>
+    <nav>
+      <button class="btn small" id="pick" type="button" data-open="chooser"><svg><use href="#i-film"/></svg><span>Choose video</span></button>
+      <button class="icon" id="chat-toggle" type="button" aria-label="Show or hide chat"><svg><use href="#i-chat"/></svg><i class="dot" hidden></i></button>
+      <button class="icon" type="button" data-open="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="floor">
+    <section class="watch" aria-label="Video">
+      <div class="stage" id="stage">
+        <div class="mount" id="mount"></div>
+        <div class="shield" id="shield" hidden></div>
+        <div class="empty" id="empty">
+          <h2>Nothing playing yet</h2>
+          <p id="empty-text">Paste a link and it opens here for everyone.</p>
+          <form id="quick"><input id="quick-url" type="text" inputmode="url" placeholder="Paste a video link" aria-label="Video link" autocomplete="off" spellcheck="false"><button class="btn main" type="submit">Play it here</button></form>
+          <p class="more"><button class="linky" type="button" data-open="chooser">File from my computer or share a tab</button><a class="linky" href="/guide" target="_blank">See all sites</a></p>
+          <p id="quick-error" class="error" role="alert" hidden></p>
+        </div>
+        <div class="cover" id="tab-card" hidden>
+          <h2 id="tab-title"></h2>
+          <p id="tab-text"></p>
+          <a class="btn main" id="tab-link" target="_blank" rel="noopener noreferrer"></a>
+          <p class="clock" id="tab-clock"></p>
+          <p class="hint" id="tab-hint"></p>
+        </div>
+        <div class="count" id="count" aria-live="assertive" hidden></div>
+        <div class="cover dim" id="blocked" hidden>
+          <h2>Your browser is waiting for a click</h2>
+          <p>Browsers hold back sound until you interact with the page.</p>
+          <button class="btn main" id="unblock" type="button">Join in</button>
+          <button class="linky" id="unblock-muted" type="button">Join in without sound</button>
+        </div>
+        <div class="cover dim" id="trouble" hidden>
+          <h2 id="trouble-title"></h2>
+          <p id="trouble-text"></p>
+          <button class="btn main" id="trouble-tab" type="button">Use the countdown instead</button>
+          <button class="linky" type="button" data-open="chooser">Choose something else</button>
+        </div>
+        <div class="floaters" id="floaters" aria-hidden="true"></div>
+        <p class="strip" id="strip" hidden></p>
+      </div>
+
+      <div class="controls" id="controls">
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="0.1" aria-label="Position">
+        <button class="icon big" id="play" type="button" aria-label="Play for everyone"><svg><use href="#i-play"/></svg></button>
+        <button class="icon" id="back" type="button" aria-label="Back 10 seconds"><svg><use href="#i-back"/></svg></button>
+        <button class="icon" id="fwd" type="button" aria-label="Forward 10 seconds"><svg><use href="#i-fwd"/></svg></button>
+        <button class="time" id="time" type="button" title="Jump to a time"></button>
+        <span class="now" id="now"></span>
+        <span class="vol"><button class="icon" id="mute" type="button" aria-label="Mute, only for you"><svg><use href="#i-vol"/></svg></button><input id="volume" type="range" min="0" max="1" step="0.02" aria-label="Volume, only for you"></span>
+        <button class="icon" id="full" type="button" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+      </div>
+      <div class="reactions" id="reactions" role="group" aria-label="Send a reaction"></div>
+    </section>
+
+    <aside class="chat" id="chat" aria-label="Chat">
+      <ol id="log" class="log" tabindex="0" aria-live="polite" aria-relevant="additions"></ol>
+      <button class="linky newer" id="newer" type="button" hidden>New messages below</button>
+      <form id="say" class="say">
+        <textarea id="text" rows="1" maxlength="1000" placeholder="Say something" aria-label="Message"></textarea>
+        <button class="icon solid" type="submit" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status"></div>
+<p class="offline" id="offline" role="alert" hidden>Connection lost. Getting you back in…</p>
+
+<!-- ===== Dialogs ===== -->
+<dialog id="d-chooser" aria-labelledby="t-chooser">
+  <div class="d-head"><h2 id="t-chooser">Choose video</h2><button class="icon" data-close type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <form id="link-form">
+    <label class="field"><span>Paste a link</span><input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+    <p class="hint" id="url-hint"></p>
+    <button class="btn main" type="submit">Play it here</button>
+  </form>
+  <div class="ways">
+    <div><h3>A file on your computer</h3><p>Everyone opens their own copy of the same file. Nothing is uploaded.</p><button class="btn" type="button" id="file-btn">Open a file</button><input id="file" type="file" accept="video/*,audio/*,.mkv" hidden></div>
+    <div id="share-way"><h3>Share a tab</h3><p>For any site that is not on the list. Paid streaming services show a black picture here, so use their link instead.</p><button class="btn" type="button" id="share-btn">Pick a tab to share</button></div>
+  </div>
+  <p class="foot"><a class="linky" href="/guide" target="_blank">See every site that works</a></p>
+</dialog>
+
+<dialog id="d-crowd" aria-labelledby="t-crowd">
+  <div class="d-head"><h2 id="t-crowd">In this room</h2><button class="icon" data-close type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <ul class="crowd" id="crowd"></ul>
+  <div class="invite"><p>Invite with the link or the code <b id="crowd-code"></b><span id="crowd-pw" hidden>. They also need the password.</span></p><button class="btn" type="button" id="copy2">Copy invite link</button></div>
+  <div id="host-tools" hidden>
+    <label class="switch"><span><b>Only the host controls the video</b><small>Others can still chat and react</small></span><input type="checkbox" id="host-only"></label>
+    <label class="switch"><span><b>Lock the room</b><small>Nobody new can come in, even with the code</small></span><input type="checkbox" id="lock"></label>
+  </div>
+  <button class="btn" type="button" id="leave2">Leave the room</button>
+</dialog>
+
+<dialog id="d-settings" aria-labelledby="t-settings">
+  <div class="d-head"><h2 id="t-settings">Settings</h2><button class="icon" data-close type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p class="hint">Only you see these changes.</p>
+  <div id="settings"></div>
+  <button class="linky" type="button" id="reset">Put everything back to default</button>
+</dialog>
+
+<dialog id="d-password" aria-labelledby="t-password">
+  <form id="pw-form">
+    <div class="d-head"><h2 id="t-password">This room has a password</h2><button class="icon" data-close type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <label class="field"><span>Room password</span><input id="pw2" type="password" maxlength="100" autocomplete="off" required></label>
+    <p id="pw-error" class="error" role="alert" hidden></p>
+    <button class="btn main" type="submit">Join the room</button>
+  </form>
+</dialog>
+
+<dialog id="d-jump" aria-labelledby="t-jump">
+  <form id="jump-form">
+    <div class="d-head"><h2 id="t-jump">Jump to</h2><button class="icon" data-close type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <label class="field"><span>Time, like 1:02:30</span><input id="jump" inputmode="text" autocomplete="off" required></label>
+    <button class="btn main" type="submit">Jump</button>
+  </form>
+</dialog>
+
+<noscript><p class="offline">Together needs JavaScript to play and sync videos.</p></noscript>
+</body>
+</html>
