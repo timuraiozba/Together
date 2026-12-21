@@ -10,6 +10,7 @@ const GROUPS = [
   ['Look', [
     ['theme', 'Theme', { system: 'Match device', dark: 'Dark', light: 'Light', black: 'Black', popcorn: 'Popcorn' }],
     ['accent', 'Seat colour', { velvet: 'Velvet', butter: 'Butter', sea: 'Sea', iris: 'Iris', leaf: 'Leaf' }],
+    ['fill', 'Fill the screen on phones', 'Held sideways, zooms in to hide the black bars. Trims the top and bottom a little'],
     ['calm', 'Less motion', 'Reactions fade in place, nothing slides'],
   ]],
   ['Reactions', [

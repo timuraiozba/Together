@@ -5,7 +5,7 @@ export const DEFAULTS = {
   reactions: true, reactSide: 'right', reactSize: 'medium', reactNames: true,
   emojis: ['❤️', '😂', '😮', '😢', '🔥', '👏', '🍿', '👻'],
   chat: true, chatSide: 'right', chatSize: 'medium', chatTimes: false, chatSound: false, joinNotes: true,
-  countdown: 3, calm: false, volume: 0.8,
+  countdown: 3, fill: true, calm: false, volume: 0.8,
 };
 
 const CHOICES = {

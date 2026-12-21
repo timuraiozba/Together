@@ -44,6 +44,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+/* Fast taps must not zoom the page, and pulling down must not reload a room. */
+button, input, a, label, summary, .stage, .controls, .reactions { touch-action: manipulation; }
+html:has(.room:not([hidden])) { overflow: hidden; overscroll-behavior: none; }
+.controls, .reactions, .room-bar, .strip, .count { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { -webkit-tap-highlight-color: transparent; }
 body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--text); }
 h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
 h1, h2, h3 { font-weight: 600; line-height: 1.25; text-wrap: balance; }
@@ -128,7 +133,7 @@ svg:not(.sprite) { width: 22px; height: 22px; fill: none; stroke: currentColor; 
 
 /* ---- room ---- */
 .room { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
-.room-bar { min-height: 58px; padding-block: 6px; }
+.room-bar { min-height: 58px; padding-block: max(6px, env(safe-area-inset-top)) 6px; }
 .code { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: none; font-weight: 600; letter-spacing: .06em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .code:hover { border-color: var(--soft); }
 .code svg { width: 18px; height: 18px; color: var(--soft); }
@@ -181,7 +186,7 @@ svg:not(.sprite) { width: 22px; height: 22px; fill: none; stroke: currentColor; 
 @keyframes blink { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
 [data-calm=on] .floater { bottom: var(--x); animation-name: blink; }
 
-.controls { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 2px; padding-top: 4px; }
+.controls { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 2px; padding-top: 4px; }
 .seek { grid-column: 1 / -1; }
 input[type=range] { appearance: none; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--at, 0%), color-mix(in srgb, var(--ink) 20%, transparent) var(--at, 0%)); }
@@ -226,7 +231,7 @@ input[type=range]:disabled { cursor: not-allowed; opacity: .6; }
 
 /* ---- full screen ---- */
 .room:is(:fullscreen, .filled, .wide) { background: #000; --bg: #000; --raise: #10191d; --ink: #eef5f5; --soft: #a5babd; --line: #2f4a54; color: var(--ink); --accent: var(--bright); --on-accent: var(--on-bright); }
-.room:is(.filled, .wide) { position: fixed; inset: 0; z-index: 10; }
+.room:is(.filled, .wide) { position: fixed; inset: 0; height: auto; z-index: 10; }
 .room:is(:fullscreen, .filled, .wide) { grid-template-rows: minmax(0, 1fr); }
 .room:is(:fullscreen, .filled, .wide) .room-bar { display: none; }
 .room:is(:fullscreen, .filled, .wide) .watch { padding: 0; position: relative; }
@@ -369,27 +374,38 @@ kbd { display: inline-block; min-width: 28px; padding: 1px 8px; border: 1px soli
   .room:not(:fullscreen, .filled) :is(.controls, .reactions) { display: none; }
   .stage { max-height: 45dvh; }
 }
+/* players with their own play button keep the bar below them, not on top */
+.room.steady:is(:fullscreen, .filled, .wide) :is(.controls, .reactions) { position: static; }
+.room.steady.wide .watch { position: relative; }
+.room.steady.wide .controls { padding-top: 4px; background: #000; }
+.room.steady.wide .reactions { position: absolute; }
 /* A phone held sideways. main.mjs adds .wide while something is playing: the
    picture gets the whole screen, everything else floats on top or steps aside. */
 @media (max-height: 500px) and (min-aspect-ratio: 3/2) {
   .floor, [data-chatside=left] .floor, [data-chat=off] .floor { display: block; position: relative; }
   .watch { height: 100%; flex: 1; padding-inline: 12px; }
   .stage { flex: 1; aspect-ratio: auto; max-height: none; }
-  .room:not(.wide) :is(.chat, .reactions, .controls) { display: none; }
+  .room:not(.wide) :is(.chat, .reactions, .controls, #chat-toggle) { display: none; }
 }
 .room.wide .floor { display: block; position: relative; }
 .room.wide .watch { height: 100%; }
 .room.wide .stage { flex: 1; aspect-ratio: auto; max-height: none; }
+/* Phones are wider than video, which leaves black bars at the sides. Filling
+   zooms in to cover them, but never by more than about a third. */
+.room.wide.fill .mount { left: 0; right: 0; }
+.room.wide.fill .mount > * { inset: auto 0 auto 0; top: 50%; height: max(100%, min(56.25vw, 135%)); translate: 0 -50%; }
 /* keep clear of the notch and the rounded corners */
 .room.wide .mount { left: env(safe-area-inset-left); right: env(safe-area-inset-right); width: auto; }
 .room.wide .floaters { right: max(14px, env(safe-area-inset-right)); }
 [data-reactside=left] .room.wide .floaters { left: max(14px, env(safe-area-inset-left)); }
-.room.wide .controls { bottom: 0; padding: 2px max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgb(0 0 0 / .85) 45%); }
+.room.wide .controls { bottom: 0; padding: 2px max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgb(0 0 0 / .6) 60%); }
 .room.wide .controls:is(.manual, .live) .seek { display: none; }
 .room.wide :is(.now, .vol input) { display: none; }
 .room.wide .vol { grid-column: 6; }
-.room.wide .reactions { left: calc(max(12px, env(safe-area-inset-left)) + 300px); right: calc(max(12px, env(safe-area-inset-right)) + 134px); bottom: max(4px, env(safe-area-inset-bottom)); height: 42px; padding: 0; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; background: none; }
+.room.wide .reactions { left: calc(max(12px, env(safe-area-inset-left)) + 300px); right: calc(max(12px, env(safe-area-inset-right)) + 178px); bottom: max(4px, env(safe-area-inset-bottom)); height: 42px; padding: 0; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; background: none; }
 .room.wide .reactions button { flex: none; width: 38px; }
+#fit { display: none; }
+.room.wide #fit:not([hidden]) { display: inline-grid; }
 .room.wide .chat { display: none; }
 .room.wide.peek .chat { display: flex; position: absolute; z-index: 6; top: 0; bottom: 0; right: 0; width: calc(270px + env(safe-area-inset-right)); margin: 0; padding-right: env(safe-area-inset-right); border-radius: 0; background: rgb(10 20 25 / .9); }
 .room.wide.peek :is(.controls, .reactions) { right: calc(270px + env(safe-area-inset-right)); }
@@ -399,6 +415,11 @@ kbd { display: inline-block; min-width: 28px; padding: 1px 8px; border: 1px soli
 .room.wide .clock:not(:empty) { font-size: 34px; margin: 0; }
 #chat2 { display: none; }
 .room:is(:fullscreen, .filled, .wide) #chat2 { display: inline-grid; }
+/* fingers do not hover: without this, buttons stay lit after a tap */
+@media (hover: none) {
+  .icon:not(.big, .solid):hover:not(:disabled), .reactions button:hover, .time:hover:not(:disabled) { background: none; }
+  .icon:not(.big, .solid):active, .time:active { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+}
 @media (prefers-reduced-motion: reduce) {
   .floater { bottom: var(--x); animation-name: blink; }
   .chair, .switch input, .switch input::after { transition: none; }

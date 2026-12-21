@@ -375,7 +375,7 @@ async function openPlayer(item, n) {
   if (!R || R.n !== n) return; // someone picked something else in the meantime
   if (src.title) $('now').textContent = cut(src.title, 80);
   const player = makePlayer($('mount'), src, {
-    ready: () => applyVolume(),
+    ready: () => { applyVolume(); drawWide(); },
     error: (why) => {
       if (R?.sync.player !== player) return;
       const T = {
@@ -389,6 +389,7 @@ async function openPlayer(item, n) {
       if (R?.sync.player !== player) return;
       R.sync.manual = true;
       drawControls();
+      drawWide();
       strip(`${item.name} is not answering, so press play in the video yourself. The clock below shows where the room is.`, 9000);
     },
   });
@@ -425,7 +426,7 @@ function openShare(mine, n) {
     on: {
       blocked: () => { $('blocked').hidden = false; },
       trouble: () => trouble('The share could not connect', 'Your networks are blocking a direct connection. Ask them to share again, or paste a link instead.'),
-      live: () => applyVolume(),
+      live: () => { applyVolume(); drawWide(); },
     },
   });
   R.sync.attach(R.viewer, n);
@@ -519,6 +520,8 @@ function drawControls() {
   c.toggle('off', !has);
   c.toggle('live', live);
   c.toggle('manual', R.sync.manual);
+  // You press play inside these players, so nothing may float over their buttons.
+  $('room').classList.toggle('steady', has && R.sync.manual && R.item?.player !== 'tab');
   c.toggle('locked', !ctl);
   const share = R.what?.v === 'share';
   $('play').disabled = !has || !ctl || share;
@@ -565,9 +568,20 @@ function strip(text, ms = 2600) {
 // also makes the page short, and that must not count.
 const sideways = matchMedia('(max-height: 500px) and (min-aspect-ratio: 3/2) and (pointer: coarse)');
 let wakeControls = () => {};
+// Zooming only suits ordinary wide video. Leave upright clips, sound-only
+// players, and players whose own buttons you need, at their real size.
+function canFill() {
+  const p = R?.sync.player, v = p?.el;
+  if (!v || R.sync.manual || p.src.tall || p.src.player === 'soundcloud') return false;
+  return v.tagName !== 'VIDEO' || (v.videoWidth > 0 && v.videoWidth > v.videoHeight);
+}
 function drawWide() {
-  const on = sideways.matches && !!R?.what;
+  const on = sideways.matches && !!R?.what, can = on && canFill();
   $('room').classList.toggle('wide', on);
+  $('room').classList.toggle('fill', can && prefs.fill);
+  $('fit').hidden = !can;
+  setIcon($('fit'), prefs.fill ? 'fit' : 'fill');
+  $('fit').setAttribute('aria-label', prefs.fill ? 'Show the whole picture' : 'Fill the screen');
   if (!on) $('room').classList.remove('peek');
   $('full').hidden = on && !$('room').requestFullscreen; // iPhones have no real full screen for pages
   wakeControls();
@@ -582,6 +596,8 @@ function fullscreen() {
 }
 function drawFull() {
   const on = !!document.fullscreenElement || $('room').classList.contains('filled');
+  // Only what is inside the full screen element can be seen, so bring these along.
+  (document.fullscreenElement || document.body).append($('toasts'), $('offline'));
   setIcon($('full'), on ? 'small' : 'full');
   $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
 }
@@ -755,6 +771,7 @@ function setupRoom() {
   };
   on('chat-toggle', 'click', toggleChat);
   on('chat2', 'click', toggleChat);
+  on('fit', 'click', () => { setPref('fill', !prefs.fill); drawSettings(); strip(prefs.fill ? 'Filling the screen' : 'Showing the whole picture'); });
   const text = $('text');
   const grow = () => { text.style.height = 'auto'; text.style.height = `${Math.min(text.scrollHeight, 120)}px`; };
   text.addEventListener('input', grow);
@@ -803,7 +820,7 @@ function setupRoom() {
     else room.classList.add('idle');
   };
   const rest = () => {
-    if (!isFull()) return;
+    if (!isFull() || room.classList.contains('steady')) return;
     $('shield').hidden = false;
     if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); } // shortcuts work again
     idle = setTimeout(hide, 700);
@@ -829,6 +846,7 @@ function setupRoom() {
 
   onPrefs(() => {
     drawReactions();
+    drawWide();
     if (prefs.chat) { unread(false); if (R) $('log').scrollTop = $('log').scrollHeight; }
     if (!prefs.reactions) $('floaters').replaceChildren();
   });

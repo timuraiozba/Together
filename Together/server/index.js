@@ -43,6 +43,7 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
+  "manifest-src 'self'",
   "connect-src 'self' https:",         // HLS/DASH streams and the archive.org style lookups
   "media-src 'self' https: blob:",
   `frame-src ${FRAME_HOSTS.join(' ')}`, // only the sites on the list can be embedded
@@ -66,6 +67,7 @@ const HEADERS = {
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 
 // Every file is read once at start-up. Requests are looked up in this map and
@@ -82,7 +84,7 @@ const files = new Map();
     const url = `/${path.relative(WEB, full).split(path.sep).join('/')}`;
     files.set(url, {
       body, type,
-      gz: type.startsWith('font') ? null : zlib.gzipSync(body, { level: 9 }),
+      gz: /^(font|image\/png)/.test(type) ? null : zlib.gzipSync(body, { level: 9 }),
       etag: `"${crypto.createHash('sha256').update(body).digest('base64url').slice(0, 20)}"`,
     });
   }

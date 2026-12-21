@@ -7,6 +7,11 @@
 <meta name="description" content="Open a room, share the code, and watch the same thing at the same second.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Together">
 <link rel="stylesheet" href="/css/app.css">
 <script type="module" src="/js/main.mjs"></script>
 </head>
@@ -20,6 +25,8 @@
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m16 9.500 5 5m0-5-5 5"/></symbol>
   <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-fill" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M8.800 10.200 7 12l1.800 1.800M17 12h-3M15.200 10.200 17 12l-1.800 1.800"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 12H6.500M8.300 10.200 10 12l-1.700 1.800M14 12h3.500M15.700 10.200 14 12l1.700 1.800"/></symbol>
   <symbol id="i-small" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
@@ -126,6 +133,7 @@
         <button class="time" id="time" type="button" title="Jump to a time"></button>
         <span class="now" id="now"></span>
         <span class="vol"><button class="icon" id="mute" type="button" aria-label="Mute, only for you"><svg><use href="#i-vol"/></svg></button><input id="volume" type="range" min="0" max="1" step="0.02" aria-label="Volume, only for you"></span>
+        <button class="icon" id="fit" type="button" aria-label="Show the whole picture"><svg><use href="#i-fit"/></svg></button>
         <button class="icon" id="chat2" type="button" aria-label="Show or hide chat"><svg><use href="#i-chat"/></svg><i class="dot" hidden></i></button>
         <button class="icon" id="full" type="button" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
       </div>

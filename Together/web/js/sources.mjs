@@ -45,7 +45,7 @@ export const SITES = [
         id = p[0] === 'watch' ? u.searchParams.get('v')
           : ['shorts', 'live', 'embed', 'v'].includes(p[0]) ? p[1] : null;
       }
-      return id && /^[\w-]{11}$/.test(id) ? { player: 'youtube', id, start: startOf(u) } : null;
+      return id && /^[\w-]{11}$/.test(id) ? { player: 'youtube', id, tall: p[0] === 'shorts', start: startOf(u) } : null;
     },
   },
   {
@@ -169,7 +169,7 @@ export const SITES = [
     frames: ['https://www.tiktok.com'],
     match(u) {
       const id = host(u) === 'tiktok.com' && u.pathname.match(/\/(?:video|player\/v1)\/(\d{10,})/)?.[1];
-      return id ? { player: 'tiktok', id } : null;
+      return id ? { player: 'tiktok', id, tall: true } : null;
     },
   },
   {
