@@ -1,0 +1,14 @@
+{
+  "name": "Together",
+  "short_name": "Together",
+  "description": "Watch videos and movies in sync with friends",
+  "start_url": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#12232a",
+  "theme_color": "#12232a",
+  "icons": [
+    { "src": "/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
